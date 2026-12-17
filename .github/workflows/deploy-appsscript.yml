@@ -33,7 +33,8 @@ jobs:
       - name: Create .clasp.json (ชี้ไปที่โปรเจกต์ Apps Script)
         env:
           SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
-        run: printf '{ "scriptId": "%s", "rootDir": "." }' "$SCRIPT_ID" > .clasp.json
+        run: |
+          printf '{ "scriptId": "%s", "rootDir": "." }' "$SCRIPT_ID" > .clasp.json
 
       - name: Push code to Apps Script
         run: clasp push --force
