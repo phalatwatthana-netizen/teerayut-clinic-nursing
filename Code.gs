@@ -1,6 +1,7 @@
 /**************************************************************
  * ธีรยุทธคลินิก — Google Apps Script Backend (Code.gs)
  * ฐานข้อมูล: Google Sheets | ไฟล์แนบ: Google Drive
+ * (auto-deploy via clasp + GitHub Actions)
  *
  * วิธีใช้:
  *  1) สร้าง Google Sheet ใหม่ 1 ไฟล์
