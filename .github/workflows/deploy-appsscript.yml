@@ -34,7 +34,10 @@ jobs:
         env:
           SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
         run: |
+          echo "ความยาว SCRIPT_ID = ${#SCRIPT_ID} ตัวอักษร (ควรได้ ~57)"
+          if [ -z "$SCRIPT_ID" ]; then echo "❌ SCRIPT_ID ว่าง — ยังไม่ได้ตั้ง Secret หรือชื่อไม่ตรง"; exit 1; fi
           printf '{ "scriptId": "%s", "rootDir": "." }' "$SCRIPT_ID" > .clasp.json
+          echo "สร้าง .clasp.json แล้ว"
 
       - name: Push code to Apps Script
         run: clasp push --force
