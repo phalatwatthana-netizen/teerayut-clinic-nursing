@@ -1,4 +1,5 @@
-# ดันขึ้น Apps Script เฉพาะ 2 ไฟล์นี้ — ไม่แตะ appsscript.json (คงค่าสิทธิ์ Web App เดิมไว้)
+# ดันขึ้น Apps Script เฉพาะไฟล์เหล่านี้
 **/**
 !Code.gs
 !index.html
+!appsscript.json
