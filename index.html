@@ -1112,7 +1112,9 @@
     /* ---------- Utils ---------- */
     const $ = s => document.querySelector(s);
     const esc = s => (s==null?'':String(s)).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const todayISO = () => new Date().toISOString().slice(0,10);
+    /* วันที่วันนี้แบบ YYYY-MM-DD ตามเวลาท้องถิ่น (ต้องตรงกับ dateKey ที่ใช้อ่านวันที่จากชีต
+       ไม่งั้นคิวจะไม่ตรงวัน — เดิมใช้ toISOString ซึ่งเป็น UTC ทำให้คลาดวัน) */
+    const todayISO = () => new Date().toLocaleDateString('en-CA');
     const nowISO = () => new Date().toISOString();
     const money = n => (Number(n)||0).toLocaleString('th-TH',{minimumFractionDigits:2, maximumFractionDigits:2});
     const fmtTime = iso => iso ? new Date(iso).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}) : '-';
@@ -3607,8 +3609,8 @@
         ];
         $('#reportKpi').innerHTML = kpis.map(k=>`<div class="bg-white p-4 rounded-xl shadow-sm border border-brand-bluePale/20 flex items-center"><div class="w-10 h-10 rounded-full bg-brand-${k.col}/20 text-brand-${k.col} flex items-center justify-center text-xl mr-3 shrink-0"><i class="ph-fill ${k.ic}"></i></div><div><p class="text-xs text-gray-500">${k.label}</p><p class="text-xl font-bold text-gray-800">${k.val}</p></div></div>`).join('');
         // 7-day chart
-        const days=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toISOString().slice(0,10)); }
-        const counts=days.map(d=>State.visits.filter(v=>v.date===d).length); const mx=Math.max(1,...counts);
+        const days=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(d.toLocaleDateString('en-CA')); }
+        const counts=days.map(d=>State.visits.filter(v=>dateKey(v.date)===d).length); const mx=Math.max(1,...counts);
         $('#reportChart').innerHTML = days.map((d,i)=>`<div class="flex items-center gap-2"><span class="text-xs text-gray-500 w-16 shrink-0">${fmtDateTH(d)}</span><div class="flex-1 bg-gray-100 rounded-full h-4 overflow-hidden"><div class="bg-brand-blueMain h-4 rounded-full" style="width:${(counts[i]/mx*100)}%"></div></div><span class="text-xs font-medium text-gray-700 w-6 text-right">${counts[i]}</span></div>`).join('');
         // top Dx
         const dxMap={}; State.visits.forEach(v=>{ if(v.dx){ dxMap[v.dx]=(dxMap[v.dx]||0)+1; } });

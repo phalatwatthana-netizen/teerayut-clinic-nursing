@@ -39,7 +39,7 @@ var HEADERS = {
 };
 var KEY = { Patients:'hn', Visits:'vn', Appointments:'id', Inventory:'code', Sign:'name', Logo:'name', Referrals:'id', Templates:'id', Formulas:'id', Ledger:'id' };
 /* คอลัมน์ที่ต้องเก็บเป็นข้อความ (กัน Google Sheets ตัดเลข 0 นำหน้า) */
-var TEXT_COLS = { Patients:['cid','phone','emPhone'], Users:['username','password'], Inventory:['code'], Referrals:['id','refNo'], Ledger:['id','date'] };
+var TEXT_COLS = { Patients:['cid','phone','emPhone'], Users:['username','password'], Inventory:['code'], Referrals:['id','refNo'], Ledger:['id','date'], Visits:['date'], Appointments:['date'] };
 
 /* ---------- HTTP entry points ---------- */
 function doGet(e) {
