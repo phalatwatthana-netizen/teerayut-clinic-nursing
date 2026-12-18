@@ -4239,31 +4239,34 @@
                 renderView(currentSection()); updateBadges(); updateConnBox();
             }catch(e){ if(!State.patients.length) showToast('เชื่อมต่อช้า กำลังใช้ข้อมูลที่บันทึกไว้','info'); }
         }
-        // พรีโหลดโลโก้/ลายเซ็นเป็น data URL เงียบๆ (กดบันทึกครั้งแรกจะเร็ว) + ตั้งไอคอนหน้าจอโฮม
-        setTimeout(()=>{ try{ (State.signs||[]).forEach(s=>s.signUrl&&driveImgData(driveImg(s.signUrl))); setupHomeScreenIcon(); }catch(e){} }, 1500);
+        // พรีโหลดลายเซ็น + ตั้งไอคอนหน้าจอโฮม
+        setTimeout(()=>{ try{ (State.signs||[]).forEach(s=>s.signUrl&&driveImgData(driveImg(s.signUrl))); }catch(e){} }, 1500);
+        setupHomeScreenIcon();
     }
-    /* เมื่อ "เพิ่มลงหน้าจอโฮม" ให้ไอคอนเป็นโลโก้คลินิก — เซ็ต apple-touch-icon / favicon / manifest จากโลโก้ data URL */
-    async function setupHomeScreenIcon(){
+    /* เมื่อ "เพิ่มลงหน้าจอโฮม" ให้ไอคอนเป็นโลโก้คลินิก
+       iOS ไม่รองรับ data: URL สำหรับ apple-touch-icon → ต้องใช้ URL รูปจริงจาก Drive */
+    function setupHomeScreenIcon(){
         try{
-            const logo = await currentLogoData();
-            if(!logo) return;
-            const at=document.getElementById('appleTouchIcon'); if(at) at.href=logo;
-            const fav=document.getElementById('faviconLink'); if(fav) fav.href=logo;
-            // web manifest (Android/Chrome PWA) แบบไดนามิก ฝังโลโก้เป็นไอคอน
+            const l=(State.logos||[])[0]; if(!l||!l.url) return;
+            const m=String(l.url).match(/\/d\/([-\w]{25,})/)||String(l.url).match(/[?&]id=([-\w]{25,})/);
+            const id=m?m[1]:null;
+            // URL รูปจริง (ไม่ใช่ data URL) — iOS/Android ดึงไปทำไอคอนได้
+            const iconUrl = id ? ('https://drive.google.com/thumbnail?id='+id+'&sz=w512') : driveImg(l.url);
+            const at=document.getElementById('appleTouchIcon'); if(at) at.href=iconUrl;
+            const fav=document.getElementById('faviconLink'); if(fav) fav.href=iconUrl;
             const manifest = {
                 name: CLINIC.name, short_name: 'ธีรยุทธคลินิก',
                 start_url: location.pathname, display: 'standalone',
                 background_color: '#ffffff', theme_color: '#2792E8',
                 icons: [
-                    { src: logo, sizes: '192x192', type: 'image/png', purpose: 'any' },
-                    { src: logo, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                    { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
                 ]
             };
             const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            const url = URL.createObjectURL(blob);
             let link = document.getElementById('manifestLink');
             if(!link){ link=document.createElement('link'); link.id='manifestLink'; link.rel='manifest'; document.head.appendChild(link); }
-            link.href = url;
+            link.href = URL.createObjectURL(blob);
         }catch(e){ /* เงียบไว้ */ }
     }
     /* ---------- ซิงก์ข้อมูลอัตโนมัติ (เรียลไทม์ รองรับหลายเครื่องพร้อมกัน) ----------
