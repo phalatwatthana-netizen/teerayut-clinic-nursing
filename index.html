@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ธีรยุทธคลินิกการพยาบาลและการผดุงครรภ์</title>
 
+    <!-- เพิ่มลงหน้าจอโฮม (PWA / Add to Home Screen) — ไอคอนใช้โลโก้คลินิก (เซ็ตจาก JS ตอนโหลด) -->
+    <meta name="theme-color" content="#2792E8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="ธีรยุทธคลินิก">
+    <link id="faviconLink" rel="icon" href="data:,">
+    <link id="appleTouchIcon" rel="apple-touch-icon" href="data:,">
+
     <!-- Tailwind CSS (CDN) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Phosphor Icons (CDN) -->
@@ -4230,8 +4239,32 @@
                 renderView(currentSection()); updateBadges(); updateConnBox();
             }catch(e){ if(!State.patients.length) showToast('เชื่อมต่อช้า กำลังใช้ข้อมูลที่บันทึกไว้','info'); }
         }
-        // พรีโหลดโลโก้/ลายเซ็นเป็น data URL เงียบๆ (กดบันทึกครั้งแรกจะเร็ว)
-        setTimeout(()=>{ try{ currentLogoData(); (State.signs||[]).forEach(s=>s.signUrl&&driveImgData(driveImg(s.signUrl))); }catch(e){} }, 1500);
+        // พรีโหลดโลโก้/ลายเซ็นเป็น data URL เงียบๆ (กดบันทึกครั้งแรกจะเร็ว) + ตั้งไอคอนหน้าจอโฮม
+        setTimeout(()=>{ try{ (State.signs||[]).forEach(s=>s.signUrl&&driveImgData(driveImg(s.signUrl))); setupHomeScreenIcon(); }catch(e){} }, 1500);
+    }
+    /* เมื่อ "เพิ่มลงหน้าจอโฮม" ให้ไอคอนเป็นโลโก้คลินิก — เซ็ต apple-touch-icon / favicon / manifest จากโลโก้ data URL */
+    async function setupHomeScreenIcon(){
+        try{
+            const logo = await currentLogoData();
+            if(!logo) return;
+            const at=document.getElementById('appleTouchIcon'); if(at) at.href=logo;
+            const fav=document.getElementById('faviconLink'); if(fav) fav.href=logo;
+            // web manifest (Android/Chrome PWA) แบบไดนามิก ฝังโลโก้เป็นไอคอน
+            const manifest = {
+                name: CLINIC.name, short_name: 'ธีรยุทธคลินิก',
+                start_url: location.pathname, display: 'standalone',
+                background_color: '#ffffff', theme_color: '#2792E8',
+                icons: [
+                    { src: logo, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                    { src: logo, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const url = URL.createObjectURL(blob);
+            let link = document.getElementById('manifestLink');
+            if(!link){ link=document.createElement('link'); link.id='manifestLink'; link.rel='manifest'; document.head.appendChild(link); }
+            link.href = url;
+        }catch(e){ /* เงียบไว้ */ }
     }
     /* ---------- ซิงก์ข้อมูลอัตโนมัติ (เรียลไทม์ รองรับหลายเครื่องพร้อมกัน) ----------
        ดึงข้อมูลล่าสุดเงียบๆ เมื่อสลับกลับมาหน้าจอ + ทุก 15 วิ โดยไม่รบกวนฟอร์มที่กำลังกรอก */
